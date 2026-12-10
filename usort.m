@@ -62,26 +62,32 @@ function [T, p] = usort(T, keys, varargin)
     [names, desc] = keys_(keys, cols, by);
     [fw, fm] = words_(o.first, o.firstmode, 'First', o.format);
     [lw, lm] = words_(o.last, o.lastmode, 'Last', o.format);
-    if isempty(o.subset)
-        idx = (1:n)';
-    elseif islogical(o.subset)
-        if numel(o.subset) ~= n
-            error('usort:invalid', 'Subset must have one value per row');
+    sel = true(n, 1);
+    if ~isempty(o.subset)
+        if islogical(o.subset)
+            if numel(o.subset) ~= n
+                error('usort:invalid', 'Subset must have one value per row');
+            end
+            sel = o.subset(:);
+        else
+            sel(:) = false;
+            i = round(o.subset(:));
+            sel(i(i >= 1 & i <= n)) = true;
         end
-        idx = find(o.subset(:));
-    else
-        idx = unique(round(o.subset(:)));
-        idx = idx(idx >= 1 & idx <= n);
     end
-    p = (1:n)';
+    base = (1:n)';                      % all rows sorted by By
+    if ~isempty(by) && n > 1
+        [~, base] = sortrows([bykeys_(T, by, base, o), base]);
+    end
+    idx = find(sel(base));              % selected, in that order
+    p = base;
     if numel(idx) >= 2
+        rows = base(idx);
         m = numel(idx);
-        vars = [by(:); names(:)];
-        dsc = [false(numel(by), 1); desc(:)];
-        K = zeros(m, 3 * numel(vars) + 1);
-        for i = 1:numel(vars)
-            [k, miss, text, nums, isstr] = column_(getcol_(T, vars{i}), ...
-                                                   idx, o);
+        K = zeros(m, 3 * numel(names) + 1);
+        for i = 1:numel(names)
+            [k, miss, text, nums, isstr] = column_(getcol_(T, names{i}), ...
+                                                   rows, o);
             c = 4 * ones(m, 1);
             if o.mfirst && ~o.ignorem
                 c(miss) = 0;
@@ -91,7 +97,7 @@ function [T, p] = usort(T, keys, varargin)
                 c(miss) = 8;
             end
             r = zeros(m, 1);
-            if i > numel(by) && (~isempty(fw) || ~isempty(lw))
+            if ~isempty(fw) || ~isempty(lw)
                 m1 = match_(text, nums, fw, fm, o.ignorecase);
                 m2 = match_(text, nums, lw, lm, o.ignorecase);
                 m2(m1 > 0) = 0;
@@ -100,14 +106,14 @@ function [T, p] = usort(T, keys, varargin)
                 c(m2 > 0) = 6;
                 r(m2 > 0) = numel(lw) - m2(m2 > 0) + 1;
             end
-            if dsc(i)
+            if desc(i)
                 c = -c; r = -r; k = -k;
             end
             K(:, 3 * i - 2 : 3 * i) = [c, r, k];
         end
         K(:, end) = (1:m)';
-        [~, ord] = sortrows(K);
-        p(idx) = idx(ord);
+        [~, ord] = sortrows([bykeys_(T, by, rows, o), K]);
+        p(idx) = rows(ord);
     end
     if isstruct(T)
         f = fieldnames(T);
@@ -117,6 +123,17 @@ function [T, p] = usort(T, keys, varargin)
         end
     else
         T = T(p, :);
+    end
+end
+
+function K = bykeys_(T, by, rows, o)
+%BYKEYS_ Keys of the By variables, as Stata's sort: '' first, NaN last.
+    K = zeros(numel(rows), 2 * numel(by));
+    for i = 1:numel(by)
+        [k, miss, ~, ~, isstr] = column_(getcol_(T, by{i}), rows, o);
+        c = 4 * ones(numel(rows), 1);
+        c(miss) = 5 - 2 * isstr;
+        K(:, 2 * i - 1 : 2 * i) = [c, k];
     end
 end
 
@@ -365,11 +382,92 @@ function r = rank_(s, o)
             error('usort:invalid', ...
                   'Locale and Strength need Java, or pass Collate');
         end
-        [~, ~, a] = unique(lower(u));
-        [~, ~, b] = unique(u);
-        [~, ~, ru] = unique([a(:), b(:)], 'rows');
+        [~, ~, ru] = unique(approx_(u), 'rows');
     end
     r = double(ru(j));
+end
+
+function K = approx_(u)
+%APPROX_ Keys approximating the root collation without Java: letters
+%   (accents and case ignored), then accents, then case (lower first).
+    persistent B L
+    if isempty(B)
+        B = 0:383;                      % base letter of U+0000 to U+017F
+        L = 0:383;                      % lowercase
+        up = [65:90, 192:214, 216:222];
+        L(up + 1) = up + 32;
+        for c = 256:383                 % Latin Extended-A: case pairs
+            if (c <= 311 || (c >= 330 && c <= 375)) && ~mod(c, 2)
+                L(c + 1) = c + 1;
+            elseif ((c >= 313 && c <= 328) || (c >= 377 && c <= 382)) ...
+                   && mod(c, 2)
+                L(c + 1) = c + 1;
+            end
+        end
+        L(377) = 255;                   % Y with diaeresis
+        g = {'A', 192:197, 'C', 199, 'E', 200:203, 'I', 204:207, ...
+             'D', 208, 'N', 209, 'O', [210:214, 216], 'U', 217:220, ...
+             'Y', 221, 'a', 224:229, 'c', 231, 'e', 232:235, ...
+             'i', 236:239, 'd', 240, 'n', 241, 'o', [242:246, 248], ...
+             'u', 249:252, 'y', [253, 255], 'a', 256:261, ...
+             'c', 262:269, 'd', 270:273, 'e', 274:283, 'g', 284:291, ...
+             'h', 292:295, 'i', 296:305, 'j', 308:309, 'k', 310:312, ...
+             'l', 313:322, 'n', 323:331, 'o', 332:337, 'r', 340:345, ...
+             's', [346:353, 383], 't', 354:359, 'u', 360:371, ...
+             'w', 372:373, 'y', 374:376, 'z', 377:382};
+        for i = 1:2:numel(g)
+            B(g{i + 1} + 1) = double(g{i});
+        end
+        B = L(B + 1);                   % base letters in lower case
+    end
+    n = numel(u);
+    c = cell(n, 1);
+    w = 1;
+    for i = 1:n
+        c{i} = codepoints_(u{i});
+        w = max(w, numel(c{i}));
+    end
+    K = -ones(n, 3 * w);                % a shorter text sorts first
+    for i = 1:n
+        x = c{i};
+        e = x < 384;
+        b = x; b(e) = B(x(e) + 1);
+        l = x; l(e) = L(x(e) + 1);
+        s = x; u = l ~= x;              % upper case after lower case
+        s(u) = l(u) + 1e6;
+        m = numel(x);
+        K(i, [1:m, w + (1:m), 2 * w + (1:m)]) = [b, l, s];
+    end
+end
+
+function x = codepoints_(s)
+%CODEPOINTS_ Unicode code points of a text (UTF-8 bytes in GNU Octave).
+    x = double(s);
+    if ~exist('OCTAVE_VERSION', 'builtin') || all(x < 128)
+        return
+    end
+    y = zeros(1, numel(x));
+    j = 0;
+    i = 1;
+    while i <= numel(x)
+        b = x(i);
+        if b < 128
+            v = b; k = 0;
+        elseif b >= 240
+            v = b - 240; k = 3;
+        elseif b >= 224
+            v = b - 224; k = 2;
+        else
+            v = b - 192; k = 1;
+        end
+        for t = 1:k
+            v = v * 64 + x(min(i + t, numel(x))) - 128;
+        end
+        j = j + 1;
+        y(j) = v;
+        i = i + k + 1;
+    end
+    x = y(1:j);
 end
 
 function out = match_(text, nums, words, mode, ic)
