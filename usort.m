@@ -11,12 +11,14 @@ function [T, p] = usort(T, keys, varargin)
 %
 %   Rules shared by all ports (Stata, Python, R, Julia, MATLAB/Octave):
 %   the sort is stable; numbers are compared as numbers and text by the
-%   collation rules of a locale (java.text.Collator when Java is
-%   available, otherwise code points with ASCII case ignored first);
+%   collation rules of a locale (java.text.Collator when Locale or
+%   Strength is given, otherwise an approximation of the Unicode root
+%   collation: letters, then accents, then case);
 %   missing values (NaN, '', "", <missing>, <undefined>, NaT) come last,
 %   or first with MFirst; IgnoreM sorts them as ordinary values (text
 %   first, numbers last); First and Last list words whose rows come first
-%   (in the order of the words) or last (the first word very last); a
+%   (in the order of the words) or last (the first word very last), and
+%   a missing value reads '.' unless IgnoreM is given; a
 %   descending key reverses the whole order of that key, missing values
 %   and words included; Subset sorts only the selected rows among their
 %   own positions; By sorts within groups.
@@ -63,7 +65,7 @@ function [T, p] = usort(T, keys, varargin)
     [fw, fm] = words_(o.first, o.firstmode, 'First', o.format);
     [lw, lm] = words_(o.last, o.lastmode, 'Last', o.format);
     sel = true(n, 1);
-    if ~isempty(o.subset)
+    if o.hassubset                      % an empty Subset selects nothing
         if islogical(o.subset)
             if numel(o.subset) ~= n
                 error('usort:invalid', 'Subset must have one value per row');
@@ -87,7 +89,7 @@ function [T, p] = usort(T, keys, varargin)
         K = zeros(m, 3 * numel(names) + 1);
         for i = 1:numel(names)
             [k, miss, text, nums, isstr] = column_(getcol_(T, names{i}), ...
-                                                   rows, o);
+                                       rows, o, ~isempty(fw) || ~isempty(lw));
             c = 4 * ones(m, 1);
             if o.mfirst && ~o.ignorem
                 c(miss) = 0;
@@ -98,6 +100,9 @@ function [T, p] = usort(T, keys, varargin)
             end
             r = zeros(m, 1);
             if ~isempty(fw) || ~isempty(lw)
+                if ~o.ignorem           % as Stata: missing reads '.'
+                    text(miss) = {'.'};
+                end
                 m1 = match_(text, nums, fw, fm, o.ignorecase);
                 m2 = match_(text, nums, lw, lm, o.ignorecase);
                 m2(m1 > 0) = 0;
@@ -127,10 +132,12 @@ function [T, p] = usort(T, keys, varargin)
 end
 
 function K = bykeys_(T, by, rows, o)
-%BYKEYS_ Keys of the By variables, as Stata's sort: '' first, NaN last.
+%BYKEYS_ Keys of the By variables, as Stata's sort: '' first, NaN last,
+%   text in code order.
     K = zeros(numel(rows), 2 * numel(by));
+    o.collate = @(u) u;
     for i = 1:numel(by)
-        [k, miss, ~, ~, isstr] = column_(getcol_(T, by{i}), rows, o);
+        [k, miss, ~, ~, isstr] = column_(getcol_(T, by{i}), rows, o, false);
         c = 4 * ones(numel(rows), 1);
         c(miss) = 5 - 2 * isstr;
         K(:, 2 * i - 1 : 2 * i) = [c, k];
@@ -142,7 +149,7 @@ function o = parse_options_(args)
                'firstmode', 'exact', 'lastmode', 'exact', ...
                'ignorecase', false, 'mfirst', false, 'mlast', false, ...
                'ignorem', false, 'locale', '', 'strength', [], ...
-               'format', '%.15g', 'collate', []);
+               'format', '%.15g', 'collate', [], 'hassubset', false);
     if mod(numel(args), 2)
         error('usort:invalid', 'options must be name-value pairs');
     end
@@ -156,6 +163,7 @@ function o = parse_options_(args)
             v = char(v);
         end
         o.(name) = v;
+        o.hassubset = o.hassubset || strcmp(name, 'subset');
     end
     o.ignorecase = logical(o.ignorecase); o.mfirst = logical(o.mfirst);
     o.mlast = logical(o.mlast); o.ignorem = logical(o.ignorem);
@@ -294,7 +302,7 @@ function m = mode_(x)
     end
 end
 
-function [k, miss, text, nums, isstr] = column_(x, idx, o)
+function [k, miss, text, nums, isstr] = column_(x, idx, o, needtext)
     x = x(idx, :);
     m = numel(idx);
     nums = [];
@@ -303,10 +311,12 @@ function [k, miss, text, nums, isstr] = column_(x, idx, o)
         nums = double(x(:, 1));
         miss = isnan(nums);
         k = nums;
-        k(miss) = 0;
+        k(miss) = Inf;                       % . after all numbers
         text = cell(m, 1);
-        text(~miss) = arrayfun(@(v) sprintf(o.format, v), nums(~miss), ...
-                               'UniformOutput', false);
+        if needtext
+            text(~miss) = arrayfun(@(v) sprintf(o.format, v), ...
+                                   nums(~miss), 'UniformOutput', false);
+        end
         return
     end
     if isa(x, 'categorical')
@@ -352,7 +362,7 @@ function r = rank_(s, o)
         else
             [~, ~, ru] = unique(key(:));
         end
-    elseif usejava('jvm')
+    elseif usejava('jvm') && (~isempty(o.locale) || ~isempty(o.strength))
         loc = o.locale;
         if isempty(loc)
             loc = 'en_US';
