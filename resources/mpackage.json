@@ -6,19 +6,6 @@
     "displayName": "musort: Stable, Locale-Aware Sorting (usort)",
     "summary": "Stable, locale-aware sorting of tables and structs like Stata's usort",
     "description": "Stable, locale-aware sorting of tables and structs with words that come first or last, placement of missing values and in-place sorting of a subset of rows: the MATLAB and GNU Octave version of the Stata command usort 2.0.0, shared with pyusort (Python), rusort (R) and USort.jl (Julia). Base MATLAB only. Written for MATLAB R2016b or later; tested on R2025b, R2026b and GNU Octave 11.3. Documentation: README.md and https://github.com/econcz/musort.",
-    "tags": [
-        "sort",
-        "sorting",
-        "stable sort",
-        "locale",
-        "collation",
-        "missing values",
-        "table",
-        "struct",
-        "Stata",
-        "usort",
-        "Octave"
-    ],
     "provider": {
         "name": "Ilya Bolotov",
         "organization": "",
