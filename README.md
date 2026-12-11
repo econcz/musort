@@ -1,5 +1,7 @@
 # musort — Stable, Locale-Aware Sorting for MATLAB and GNU Octave
 
+[![View musort on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://www.mathworks.com/matlabcentral/fileexchange/185451-musort)
+
 **musort** is the MATLAB and GNU Octave version of the Stata command `usort` 2.0.0. It sorts a table (MATLAB) or a scalar struct of column vectors (MATLAB and Octave) **stably** (tied rows keep their original order), compares **numbers as numbers** and **text by a collation** (an approximation of the Unicode root collation, or the rules of a locale through Java or a `'Collate'` function), places **missing values** first, last or among the ordinary values, moves rows that match **words** (exactly, as a substring or as a regular expression) to the **top** or the **bottom** of a key, and sorts a **subset of rows in place** while the other rows stay where they are. It reproduces the results of Stata's `usort` row for row and needs base MATLAB only, no toolboxes.
 
 The command is described in the help file of Stata's `usort` (Bolotov, 2024), see [Bibliography](#bibliography). musort shares its rules with the Stata command and with the [other versions](#other-versions) for Python, R and Julia; the [MATLAB-specific differences](#matlab-specific-differences) are listed below. Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
@@ -31,7 +33,7 @@ The command is described in the help file of Stata's `usort` (Bolotov, 2024), se
 
 ## Installation
 
-In MATLAB, open `musort.mltbx` from the [latest release](https://github.com/econcz/musort/releases/latest) (it installs the toolbox and adds it to the path). In MATLAB or GNU Octave, you can also download or clone the repository and add its folder to the path:
+In MATLAB, install musort from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185451-musort) (Add-Ons › Get Add-Ons) or open `musort.mltbx` from the [latest release](https://github.com/econcz/musort/releases/latest); either installs the toolbox and adds it to the path. In MATLAB or GNU Octave, you can also download or clone the repository and add its folder to the path:
 
 ```matlab
 addpath('/path/to/musort')
