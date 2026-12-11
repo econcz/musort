@@ -12,3 +12,4 @@
 - Numbers are formatted as text only when words are given (faster).
 - Without `Locale` or `Strength`, MATLAB uses the same approximation of
   the root collation as Octave (Java ignored spaces and hyphens).
+- Help text and README rewritten; `resources/mpackage.json` added.

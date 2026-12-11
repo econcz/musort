@@ -38,12 +38,28 @@ function [T, p] = usort(T, keys, varargin)
 %     'Collate'    function handle: cell array of text -> sort keys
 %                  (numeric vector or cell array of text)
 %
-%   Example:
-%     S.make = {'VW Golf'; 'Audi'; 'AMC'; ''; 'VW Polo'};
-%     S.mpg  = [30; 25; 18; 22; 30];
-%     R = usort(S, '-mpg make');
-%     R = usort(S, 'make', 'First', 'VW, pos');
-%     R = usort(S, 'make', 'Subset', 1:3);
+%   Invalid calls (MFirst with MLast, a detached sign such as '- mpg',
+%   an unknown variable, mode or option, an invalid regular expression)
+%   raise an error with the identifier 'usort:invalid' before anything
+%   is sorted.
+%
+%   Examples (the 14 cars of Stata's auto data are in README.md):
+%     S.make  = {'AMC Concord'; 'Buick Opel'; 'Linc. Mark V'; ...
+%                'Audi 5000'; 'VW Diesel'; 'VW Rabbit'};
+%     S.mpg   = [22; 26; 12; 17; 41; 25];
+%     S.rep78 = [3; NaN; 3; 5; 5; 4];
+%     S.foreign = [repmat({'Domestic'}, 3, 1); repmat({'Foreign'}, 3, 1)];
+%     R = usort(S, 'rep78', 'MFirst', true);      % missing values first
+%     [R, p] = usort(S, '-mpg');                  % descending, positions
+%     R = usort(S, '-mpg', 'Subset', strcmp(S.foreign, 'Domestic'));
+%     R = usort(S, 'make', 'By', 'foreign', 'First', 'VW, pos');
+%     R = usort(S, 'rep78', 'First', '3', 'Last', '5');
+%     R = usort(S, 'make', 'First', '^(linc|vw), regex', 'IgnoreCase', true);
+%     R = usort(S, 'mpg', 'Subset', 1:3);         % rows 1-3 only
+%
+%   The same command exists for Stata (usort), Python (pyusort), R
+%   (rusort) and Julia (USort.jl); see README.md and
+%   https://github.com/econcz/musort.
 
     o = parse_options_(varargin);
     if o.mfirst && o.mlast
