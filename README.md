@@ -31,7 +31,7 @@ The command is described in the help file of Stata's `usort` (Bolotov, 2024), se
 
 ## Installation
 
-Download or clone the repository and add its folder to the path:
+In MATLAB, open `musort.mltbx` from the [latest release](https://github.com/econcz/musort/releases/latest) (it installs the toolbox and adds it to the path). In MATLAB or GNU Octave, you can also download or clone the repository and add its folder to the path:
 
 ```matlab
 addpath('/path/to/musort')

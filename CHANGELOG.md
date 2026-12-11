@@ -13,3 +13,4 @@
 - Without `Locale` or `Strength`, MATLAB uses the same approximation of
   the root collation as Octave (Java ignored spaces and hyphens).
 - Help text and README rewritten; `resources/mpackage.json` added.
+- The GitHub release carries `musort.mltbx` with the File Exchange metadata: tags, a cover image (`resources/screenshot.png`) and the supported releases.
