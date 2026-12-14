@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 (14 December 2026)
+
+- Fix regular expression validation in GNU Octave when Java is enabled.
+- Use Octave's Java interface for `Locale` and `Strength`. Preserve the
+  original order of ties and handle supplementary Unicode characters.
+- Add an installable GNU Octave package to the GitHub release.
+
 ## 2.0.0 (10 December 2026)
 
 - First version: a port of the Stata command usort 2.0.0.

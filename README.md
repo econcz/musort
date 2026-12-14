@@ -33,6 +33,16 @@ The command is described in the help file of Stata's `usort` (Bolotov, 2024), se
 
 ## Installation
 
+In **GNU Octave 11** or later, install the package once and load it in each new session:
+
+```octave
+pkg install "https://github.com/econcz/musort/releases/download/v2.0.1/musort-2.0.1.tar.gz"
+pkg load musort
+S.x = [3; 1; 2];
+R = usort(S, 'x');
+disp(R.x)  % 1, 2, 3
+```
+
 In MATLAB, install musort from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185451-musort) (Add-Ons › Get Add-Ons) or open `musort.mltbx` from the [latest release](https://github.com/econcz/musort/releases/latest); either installs the toolbox and adds it to the path. In MATLAB or GNU Octave, you can also download or clone the repository and add its folder to the path:
 
 ```matlab
@@ -90,7 +100,7 @@ The order is computed from three numeric keys per variable: a class (missing fir
 ### Collation
 
 - **By default** (MATLAB and Octave), text is ordered by an approximation of the Unicode root collation: letters without accents and case first, then accents, then case (lowercase first). The result is the same in MATLAB and in Octave.
-- **With `'Locale'` or `'Strength'`** (MATLAB with Java), text is ordered by `java.text.Collator` with the rules of that locale.
+- **With `'Locale'` or `'Strength'`** (MATLAB or Octave with Java), text is ordered by `java.text.Collator` with the rules of that locale.
 - **With `'Collate'`**, a function handle returns the sort keys (a numeric vector or a cell array of text) for a cell array of text.
 
 ## Examples
@@ -222,7 +232,7 @@ R.price'
 
 ### 9. Locales
 
-The same words in three locales (MATLAB with Java):
+The same words in three locales (MATLAB or Octave with Java):
 
 ```matlab
 W.w = {'Zebra'; 'čaj'; 'Hrad'; 'Ångström'; 'Chata'; 'Cesta'};
@@ -238,7 +248,7 @@ cs_CZ: Ångström Cesta čaj Hrad Chata Zebra
 sv_SE: čaj Cesta Chata Hrad Zebra Ångström
 ```
 
-In Czech, `č` follows `c` and `ch` follows `h`; in Swedish, `Å` follows `z`. Without `'Locale'` (and in Octave), `usort(W, 'w')` gives the English order.
+In Czech, `č` follows `c` and `ch` follows `h`; in Swedish, `Å` follows `z`. Without `'Locale'`, `usort(W, 'w')` gives the English order for these words.
 
 ### 10. Missing Values and Descending Order
 
@@ -277,7 +287,7 @@ R = usort(X, '-x');                % NaN   3    2   -1
 - `'MFirst'`, `'MLast'`, `'IgnoreM'` : *logical*<br>
   Missing values first, last (default) or sorted as ordinary values (they are then not matched by the words).
 - `'Locale'` : *char*<br>
-  A Java locale such as `'cs_CZ'` (MATLAB with Java).
+  A Java locale such as `'cs_CZ'` (MATLAB or Octave with Java).
 - `'Strength'` : *1 to 4*<br>
   The strength of the Java collator (primary to identical).
 - `'Format'` : *char*<br>
@@ -310,7 +320,7 @@ The messages are:
 
 | Symptom | Cause | What to do |
 |---|---|---|
-| Text order differs from Stata | the approximation of the root collation is used | pass `'Locale'` (MATLAB with Java) or `'Collate'` |
+| Text order differs from Stata | the approximation of the root collation is used | pass `'Locale'` (with Java) or `'Collate'` |
 | `'Locale'` sorts `co-op` after `coop` | `java.text.Collator` ignores spaces and hyphens | leave out `'Locale'` for English, or pass `'Collate'` |
 | `'First', '0.5, pos'` matches other rows than in Stata | Stata formats numbers with `%21.0g` (`.5`), musort with `%.15g` (`0.5`) | pass `'Format'` or match exactly |
 | A word with blanks does not match | words in one text are split at blanks | put it in double quotes or pass a cell array |
@@ -343,9 +353,9 @@ Numbers are sorted faster than by Stata. Text is slower than `sort`, which compa
 
 - Positions in `'Subset'` are 1-based; positions outside `1:n` are ignored (Python counts negative positions from the end).
 - `'Format'` defaults to `'%.15g'` (Stata: `%21.0g`), so `0.5` reads `0.5` rather than `.5`.
-- Locale rules use `java.text.Collator` (MATLAB with Java) instead of ICU; Octave uses the approximation or `'Collate'`.
+- Locale rules use `java.text.Collator` instead of ICU. Without Java, use the default approximation or `'Collate'`.
 - `categorical` variables are compared by their category order and matched by their labels; `datetime` and `duration` are compared as numbers.
-- Regular expressions use the syntax of MATLAB's `regexp`.
+- Regular expressions use the host's `regexp` syntax. Octave validates them with `regexp` even when Java is available.
 
 ## Other Versions
 
@@ -364,13 +374,13 @@ If you use usort in your work, please cite
 
 and the version of the package you used:
 
-musort, version 2.0.0: Stable, locale-aware sorting for MATLAB and GNU Octave [MATLAB package]. [https://github.com/econcz/musort](https://github.com/econcz/musort)
+musort, version 2.0.1: Stable, locale-aware sorting for MATLAB and GNU Octave [MATLAB and GNU Octave package]. [https://github.com/econcz/musort](https://github.com/econcz/musort)
 
 ```bibtex
 @software{musort,
   author  = {Bolotov, Ilya},
   title   = {musort: Stable, Locale-Aware Sorting for MATLAB and GNU Octave},
-  version = {2.0.0},
+  version = {2.0.1},
   url     = {https://github.com/econcz/musort}
 }
 ```

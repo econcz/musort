@@ -291,7 +291,7 @@ function [words, mode] = words_(spec, mode, option, fmt)
     if strcmp(mode, 'regex')
         for i = 1:numel(words)
             try                       % MATLAB regexp does not complain
-                if usejava('jvm')
+                if ~exist('OCTAVE_VERSION', 'builtin') && usejava('jvm')
                     java.util.regex.Pattern.compile(words{i});
                 else
                     regexp('x', words{i}, 'once');
@@ -383,6 +383,11 @@ function r = rank_(s, o)
         if isempty(loc)
             loc = 'en_US';
         end
+        if exist('OCTAVE_VERSION', 'builtin')
+            ru = octave_locale_(u, loc, o.strength);
+            r = double(ru(j));
+            return
+        end
         col = java.text.Collator.getInstance( ...
             java.util.Locale.forLanguageTag(strrep(loc, '_', '-')));
         if ~isempty(o.strength)
@@ -411,6 +416,29 @@ function r = rank_(s, o)
         [~, ~, ru] = unique(approx_(u), 'rows');
     end
     r = double(ru(j));
+end
+
+function ru = octave_locale_(u, loc, strength)
+% Octave uses javaMethod for static calls. Sort unsigned collation keys
+% so tied values get the same rank without round-tripping Java strings.
+    locale = javaMethod('forLanguageTag', 'java.util.Locale', strrep(loc, '_', '-'));
+    col = javaMethod('getInstance', 'java.text.Collator', locale);
+    if ~isempty(strength)
+        col.setStrength(strength - 1);
+    end
+    col.setDecomposition(java_get('java.text.Collator', 'CANONICAL_DECOMPOSITION'));
+    keys = cell(size(u));
+    for i = 1:numel(u)
+        s = u{i};
+        % Pass UTF-8 bytes explicitly for supplementary characters. Octave
+        % converts a one-byte array to a scalar; single ASCII needs no conversion.
+        if numel(s) > 1
+            s = javaObject('java.lang.String', typecast(uint8(s), 'int8'), 'UTF-8');
+        end
+        key = col.getCollationKey(s);
+        keys{i} = sprintf('%02x', typecast(key.toByteArray(), 'uint8'));
+    end
+    [~, ~, ru] = unique(keys);
 end
 
 function K = approx_(u)

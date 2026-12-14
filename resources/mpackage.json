@@ -1,6 +1,6 @@
 {
     "name": "musort",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "id": "578edcd1-8e0c-4399-bcea-7bc79ed0295f",
     "formerNames": [],
     "displayName": "musort: Stable, Locale-Aware Sorting (usort)",

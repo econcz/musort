@@ -36,10 +36,15 @@ function test_musort()
     R = usort(U, 's', 'Collate', @(c) c);
     n = n + ok_(isequal(R.s, {'C'; 'a'; 'b'}));
     if usejava('jvm')
-        V.s = {char([269 97 106]); 'Cesta'; 'Hrad'; 'Chata'};
+        V.s = {'čaj'; 'Cesta'; 'Hrad'; 'Chata'};
         R = usort(V, 's', 'Locale', 'cs_CZ');
-        n = n + ok_(isequal(R.s, {'Cesta'; char([269 97 106]); 'Hrad'; ...
-                                  'Chata'}));
+        n = n + ok_(isequal(R.s, {'Cesta'; 'čaj'; 'Hrad'; 'Chata'}));
+        V.s = {'b'; 'a'; 'Á'; 'A'};
+        R = usort(V, 's', 'Locale', 'en_US', 'Strength', 1);
+        n = n + ok_(isequal(R.s, {'a'; 'Á'; 'A'; 'b'}));
+        V.s = {'🍐'; '🍎'; '🍐'};
+        R = usort(V, 's', 'Locale', 'en_US');
+        n = n + ok_(isequal(R.s, {'🍎'; '🍐'; '🍐'}));
     end
     % words
     M.make = {'VW Rabbit'; 'Audi 5000'; 'AMC Pacer'; 'VW Dasher'; ...
