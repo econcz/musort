@@ -33,23 +33,27 @@ The command is described in the help file of Stata's `usort` (Bolotov, 2024), se
 
 ## Installation
 
-In **GNU Octave 11** or later, install the package once and load it in each new session:
+**MATLAB R2016b or later.** Install musort from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185451-musort) or open [musort.mltbx](https://github.com/econcz/musort/releases/download/v2.0.2/musort.mltbx). No additional toolbox is required.
+
+**GNU Octave 11 or later.** Install the package once and load it in each new session:
 
 ```octave
-pkg install "https://github.com/econcz/musort/releases/download/v2.0.1/musort-2.0.1.tar.gz"
+pkg install "https://github.com/econcz/musort/releases/download/v2.0.2/musort-2.0.2.tar.gz"
 pkg load musort
 S.x = [3; 1; 2];
 R = usort(S, 'x');
 disp(R.x)  % 1, 2, 3
 ```
 
-In MATLAB, install musort from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185451-musort) (Add-Ons › Get Add-Ons) or open `musort.mltbx` from the [latest release](https://github.com/econcz/musort/releases/latest); either installs the toolbox and adds it to the path. In MATLAB or GNU Octave, you can also download or clone the repository and add its folder to the path:
+The [2.0.2 release](https://github.com/econcz/musort/releases/tag/v2.0.2) includes a detached OpenPGP signature (`.asc`) for each download. In either environment, Java is needed only for `Locale` and `Strength`. The default collation and custom `Collate` functions work without Java.
+
+To use the source in MATLAB or GNU Octave, download or clone the repository and add its folder to the path:
 
 ```matlab
 addpath('/path/to/musort')
 ```
 
-musort is written for MATLAB R2016b or later and is tested on MATLAB R2025b and R2026b and on GNU Octave 11.3. It needs no toolbox. Tables, string arrays, `categorical`, `datetime` and `duration` are used when the MATLAB version has them; in Octave, pass a scalar struct of column vectors and cell arrays of text. The tests run with `cd tests; test_musort`.
+Tables, string arrays, `categorical`, `datetime` and `duration` are used when the MATLAB version has them; in Octave, pass a scalar struct of column vectors and cell arrays of text. From the source folder, run `cd tests; test_musort` to check the installation.
 
 ## Quick Start
 
@@ -374,13 +378,13 @@ If you use usort in your work, please cite
 
 and the version of the package you used:
 
-musort, version 2.0.1: Stable, locale-aware sorting for MATLAB and GNU Octave [MATLAB and GNU Octave package]. [https://github.com/econcz/musort](https://github.com/econcz/musort)
+musort, version 2.0.2: Stable, locale-aware sorting for MATLAB and GNU Octave [MATLAB and GNU Octave package]. [https://github.com/econcz/musort](https://github.com/econcz/musort)
 
 ```bibtex
 @software{musort,
   author  = {Bolotov, Ilya},
   title   = {musort: Stable, Locale-Aware Sorting for MATLAB and GNU Octave},
-  version = {2.0.1},
+  version = {2.0.2},
   url     = {https://github.com/econcz/musort}
 }
 ```

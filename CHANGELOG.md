@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.2 (16 December 2026)
+
+- Publish the MATLAB toolbox and GNU Octave package together, with a
+  detached OpenPGP signature for each file.
+- Restore the benchmark image and 11 File Exchange keywords in the toolbox
+  and keep the preview settings and keywords in `resources/`.
+- The sorting code and tests are unchanged from 2.0.1.
+
 ## 2.0.1 (14 December 2026)
 
 - Fix regular expression validation in GNU Octave when Java is enabled.
