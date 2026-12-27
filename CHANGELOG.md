@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.4 (28 December 2026)
+
+- Add a new cover image with a symbol and the name of the package:
+  `resources/musort.png` for the README, the toolbox and File Exchange
+  and `doc/musort.png` (small) for GNU Octave. It replaces the benchmark
+  image `resources/screenshot.png`.
+- The sorting code and tests are unchanged from 2.0.2.
+
 ## 2.0.2 (16 December 2026)
 
 - Publish the MATLAB toolbox and GNU Octave package together, with a

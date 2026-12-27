@@ -2,6 +2,8 @@
 
 [![View musort on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://www.mathworks.com/matlabcentral/fileexchange/185451-musort)
 
+![musort: every value in its place, in the order of your language](resources/musort.png)
+
 **musort** is the MATLAB and GNU Octave version of the Stata command `usort` 2.0.0. It sorts a table (MATLAB) or a scalar struct of column vectors (MATLAB and Octave) **stably** (tied rows keep their original order), compares **numbers as numbers** and **text by a collation** (an approximation of the Unicode root collation, or the rules of a locale through Java or a `'Collate'` function), places **missing values** first, last or among the ordinary values, moves rows that match **words** (exactly, as a substring or as a regular expression) to the **top** or the **bottom** of a key, and sorts a **subset of rows in place** while the other rows stay where they are. It reproduces the results of Stata's `usort` row for row and needs base MATLAB only, no toolboxes.
 
 The command is described in the help file of Stata's `usort` (Bolotov, 2024), see [Bibliography](#bibliography). musort shares its rules with the Stata command and with the [other versions](#other-versions) for Python, R and Julia; the [MATLAB-specific differences](#matlab-specific-differences) are listed below. Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
@@ -33,19 +35,19 @@ The command is described in the help file of Stata's `usort` (Bolotov, 2024), se
 
 ## Installation
 
-**MATLAB R2016b or later.** Install musort from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185451-musort) or open [musort.mltbx](https://github.com/econcz/musort/releases/download/v2.0.2/musort.mltbx). No additional toolbox is required.
+**MATLAB R2016b or later.** Install musort from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185451-musort) or open [musort.mltbx](https://github.com/econcz/musort/releases/download/v2.0.4/musort.mltbx). No additional toolbox is required.
 
 **GNU Octave 11 or later.** Install the package once and load it in each new session:
 
 ```octave
-pkg install "https://github.com/econcz/musort/releases/download/v2.0.2/musort-2.0.2.tar.gz"
+pkg install "https://github.com/econcz/musort/releases/download/v2.0.4/musort-2.0.4.tar.gz"
 pkg load musort
 S.x = [3; 1; 2];
 R = usort(S, 'x');
 disp(R.x)  % 1, 2, 3
 ```
 
-The [2.0.2 release](https://github.com/econcz/musort/releases/tag/v2.0.2) includes a detached OpenPGP signature (`.asc`) for each download. In either environment, Java is needed only for `Locale` and `Strength`. The default collation and custom `Collate` functions work without Java.
+The [2.0.4 release](https://github.com/econcz/musort/releases/tag/v2.0.4) includes a detached OpenPGP signature (`.asc`) for each download. In either environment, Java is needed only for `Locale` and `Strength`. The default collation and custom `Collate` functions work without Java.
 
 To use the source in MATLAB or GNU Octave, download or clone the repository and add its folder to the path:
 
@@ -378,13 +380,13 @@ If you use usort in your work, please cite
 
 and the version of the package you used:
 
-musort, version 2.0.2: Stable, locale-aware sorting for MATLAB and GNU Octave [MATLAB and GNU Octave package]. [https://github.com/econcz/musort](https://github.com/econcz/musort)
+musort, version 2.0.4: Stable, locale-aware sorting for MATLAB and GNU Octave [MATLAB and GNU Octave package]. [https://github.com/econcz/musort](https://github.com/econcz/musort)
 
 ```bibtex
 @software{musort,
   author  = {Bolotov, Ilya},
   title   = {musort: Stable, Locale-Aware Sorting for MATLAB and GNU Octave},
-  version = {2.0.2},
+  version = {2.0.4},
   url     = {https://github.com/econcz/musort}
 }
 ```
