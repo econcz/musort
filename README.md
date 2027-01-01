@@ -55,6 +55,8 @@ To use the source in MATLAB or GNU Octave, download or clone the repository and 
 addpath('/path/to/musort')
 ```
 
+The conda channel `ilyabolotov` has the package `matlab-musort` (`conda install -c ilyabolotov matlab-musort`). Start MATLAB or Octave from that environment and run `addpath(fullfile(getenv('CONDA_PREFIX'), 'share', 'matlab', 'musort'))`.
+
 Tables, string arrays, `categorical`, `datetime` and `duration` are used when the MATLAB version has them; in Octave, pass a scalar struct of column vectors and cell arrays of text. From the source folder, run `cd tests; test_musort` to check the installation.
 
 ## Quick Start
